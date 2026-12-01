@@ -6,12 +6,12 @@ A TypeScript monorepo currently set up with Turborepo and pnpm. The repository n
 
 | Workspace | Purpose | Current state |
 | --- | --- | --- |
-| \`apps/web\` | Main Next.js application | Fetches users from an external API and renders their names. |
-| \`apps/docs\` | Secondary Next.js application | Retains the default Next.js/Turborepo starter page. |
-| \`packages/ui\` | Shared React UI components | Contains a small reusable button component. |
-| \`packages/types\` | Shared TypeScript types | Exports a \`User\` interface. |
-| \`packages/eslint-config\` | Shared ESLint configuration | Workspace lint configuration. |
-| \`packages/typescript-config\` | Shared TypeScript configuration | Base configurations for workspace apps and packages. |
+| `apps/web` | Main Next.js application | Fetches users from an external API and renders their names. |
+| `apps/docs` | Secondary Next.js application | Retains the default Next.js/Turborepo starter page. |
+| `packages/ui` | Shared React UI components | Contains a small reusable button component. |
+| `packages/types` | Shared TypeScript types | Exports a `User` interface. |
+| `packages/eslint-config` | Shared ESLint configuration | Workspace lint configuration. |
+| `packages/typescript-config` | Shared TypeScript configuration | Base configurations for workspace apps and packages. |
 
 ## Technology Stack
 
@@ -27,23 +27,23 @@ A TypeScript monorepo currently set up with Turborepo and pnpm. The repository n
 
 ### Web application
 
-The \`apps/web\` home page is an asynchronous Server Component. It calls \`getUsers()\`, which requests data from the \`/user\` endpoint at \`process.env.API_URL\`, then renders the returned users' names.
+The `apps/web` home page is an asynchronous Server Component. It calls `getUsers()`, which requests data from the `/user` endpoint at `process.env.API_URL`, then renders the returned users' names.
 
-The shared \`@repo/types\` package provides the \`User\` interface:
+The shared `@repo/types` package provides the `User` interface:
 
-- \`id\`
-- \`name\`
-- \`email\`
+- `id`
+- `name`
+- `email`
 
-The web app uses the shared \`@repo/ui/button\` component, although the current home page does not render that button.
+The web app uses the shared `@repo/ui/button` component, although the current home page does not render that button.
 
 ### Docs application
 
-The \`apps/docs\` application currently displays the standard Turborepo starter screen, including links to Turborepo and Vercel and a demonstration button.
+The `apps/docs` application currently displays the standard Turborepo starter screen, including links to Turborepo and Vercel and a demonstration button.
 
 ### Shared UI package
 
-The \`@repo/ui\` package currently contains a client-side button that displays a browser alert using the supplied app name.
+The `@repo/ui` package currently contains a client-side button that displays a browser alert using the supplied app name.
 
 ## Getting Started
 
@@ -56,70 +56,80 @@ The \`@repo/ui\` package currently contains a client-side button that displays a
 
 From the repository root:
 
-\`\`\`bash
+```bash
 pnpm install
-\`\`\`
+```
 
 ### Run the workspace
 
-\`\`\`bash
+```bash
 pnpm dev
-\`\`\`
+```
 
-Turborepo runs the development tasks for the configured workspaces. The web app is configured for port \`3000\`; the docs app is configured for port \`3001\`.
+Turborepo runs the development tasks for the configured workspaces. The web app is configured for port `3000`; the docs app is configured for port `3001`.
 
 ### Build
 
-\`\`\`bash
+```bash
 pnpm build
-\`\`\`
+```
 
 ### Quality checks
 
-\`\`\`bash
+```bash
 pnpm lint
 pnpm check-types
 pnpm format
-\`\`\`
+```
 
 The root scripts delegate build, lint, and type-check tasks through Turborepo. The format script runs Prettier across TypeScript, TSX, and Markdown files.
 
 ## Configuration
 
-The web application expects an API base URL in the \`API_URL\` environment variable. The server-side request is made to:
+The web application expects an API base URL in the `API_URL` environment variable. The server-side request is made to:
 
-\`\`\`text
+```text
 \${API_URL}/user
-\`\`\`
+```
 
 A compatible API providing that endpoint must be available for the web application's home page to load successfully. No environment example file or corresponding API implementation was identified in the current repository review.
 
 ## Repository Structure
 
-\`\`\`text
-apps/
-├── docs/                 # Secondary Next.js starter application
-└── web/                  # Next.js app with server-side user fetching
-    ├── app/
-    └── server/
-        └── users.ts
-packages/
-├── eslint-config/        # Shared ESLint configuration
-├── types/                # Shared TypeScript types
-│   └── src/
-│       └── users.type.ts
-├── typescript-config/    # Shared TypeScript configurations
-└── ui/                   # Shared React components
-turbo.json                # Turborepo task pipeline
-pnpm-workspace.yaml       # pnpm workspace definitions
-package.json              # Root scripts and tooling
-\`\`\`
+```text
+card-collection-fs/
+├── apps/
+│   ├── docs/
+│   │   └── app/
+│   │       └── page.tsx
+│   └── web/
+│       ├── app/
+│       │   ├── layout.tsx
+│       │   ├── page.tsx
+│       │   └── globals.css
+│       └── server/
+│           └── users.ts
+├── packages/
+│   ├── eslint-config/
+│   ├── types/
+│   │   ├── index.ts
+│   │   └── src/
+│   │       └── users.type.ts
+│   ├── typescript-config/
+│   └── ui/
+│       └── src/
+│           └── button.tsx
+├── package.json
+├── pnpm-workspace.yaml
+├── turbo.json
+└── pnpm-lock.yaml
+```
 
 ## Current Scope and Limitations
 
 - The repository does not currently implement card collection features such as cards, sets, collections, ownership, search, or collection management.
-- The web application depends on an external \`API_URL/user\` endpoint. The API service source was not present in the current workspace review, so the endpoint's implementation and availability cannot be confirmed.
-- The web page assumes the request succeeds and returns an array compatible with the \`User\` type; explicit HTTP status handling and error states are not implemented in the reviewed fetch helper.
+- The web application depends on an external `API_URL/user` endpoint. The API service source was not present in the current workspace review, so the endpoint's implementation and availability cannot be confirmed.
+- The web page assumes the request succeeds and returns an array compatible with the `User` type; explicit HTTP status handling and error states are not implemented in the reviewed fetch helper.
 - The docs application is still the default starter page.
 - The shared UI package contains only a demonstration button.
 - No automated test files were identified in the reviewed application and package sources.
