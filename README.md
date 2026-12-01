@@ -1,159 +1,129 @@
-# Turborepo starter
+# Card Collection FS
 
-This Turborepo starter is maintained by the Turborepo core team.
+A TypeScript monorepo currently set up with Turborepo and pnpm. The repository name suggests a full-stack card-collection application, but the current checked-in implementation is still an early scaffold: it contains two Next.js applications, shared workspace packages, and a small server-side user-list integration. A card collection domain or complete API is not implemented in the source reviewed.
 
-## Using this example
+## Workspace Overview
 
-Run the following command:
+| Workspace | Purpose | Current state |
+| --- | --- | --- |
+| \`apps/web\` | Main Next.js application | Fetches users from an external API and renders their names. |
+| \`apps/docs\` | Secondary Next.js application | Retains the default Next.js/Turborepo starter page. |
+| \`packages/ui\` | Shared React UI components | Contains a small reusable button component. |
+| \`packages/types\` | Shared TypeScript types | Exports a \`User\` interface. |
+| \`packages/eslint-config\` | Shared ESLint configuration | Workspace lint configuration. |
+| \`packages/typescript-config\` | Shared TypeScript configuration | Base configurations for workspace apps and packages. |
 
-```sh
-npx create-turbo@latest
-```
+## Technology Stack
 
-## What's inside?
+- **TypeScript**
+- **Next.js 16** and **React 19**
+- **Turborepo 2** for monorepo task orchestration
+- **pnpm workspaces** for package management
+- **Tailwind CSS 4** in the web application
+- **ESLint 9** and **Prettier** for code quality and formatting
+- **NestJS 11** dependencies appear in the lockfile, but an API application source/package was not present in the current repository tree reviewed
 
-This Turborepo includes the following packages/apps:
+## Current Implementation
 
-### Apps and Packages
+### Web application
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+The \`apps/web\` home page is an asynchronous Server Component. It calls \`getUsers()\`, which requests data from the \`/user\` endpoint at \`process.env.API_URL\`, then renders the returned users' names.
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+The shared \`@repo/types\` package provides the \`User\` interface:
 
-### Utilities
+- \`id\`
+- \`name\`
+- \`email\`
 
-This Turborepo has some additional tools already setup for you:
+The web app uses the shared \`@repo/ui/button\` component, although the current home page does not render that button.
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+### Docs application
+
+The \`apps/docs\` application currently displays the standard Turborepo starter screen, including links to Turborepo and Vercel and a demonstration button.
+
+### Shared UI package
+
+The \`@repo/ui\` package currently contains a client-side button that displays a browser alert using the supplied app name.
+
+## Getting Started
+
+### Requirements
+
+- Node.js 18 or newer
+- pnpm 9
+
+### Install dependencies
+
+From the repository root:
+
+\`\`\`bash
+pnpm install
+\`\`\`
+
+### Run the workspace
+
+\`\`\`bash
+pnpm dev
+\`\`\`
+
+Turborepo runs the development tasks for the configured workspaces. The web app is configured for port \`3000\`; the docs app is configured for port \`3001\`.
 
 ### Build
 
-To build all apps and packages, run the following command:
+\`\`\`bash
+pnpm build
+\`\`\`
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+### Quality checks
 
-```sh
-cd my-turborepo
-turbo build
-```
+\`\`\`bash
+pnpm lint
+pnpm check-types
+pnpm format
+\`\`\`
 
-Without global `turbo`, use your package manager:
+The root scripts delegate build, lint, and type-check tasks through Turborepo. The format script runs Prettier across TypeScript, TSX, and Markdown files.
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm dlx turbo build
-pnpm exec turbo build
-```
+## Configuration
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+The web application expects an API base URL in the \`API_URL\` environment variable. The server-side request is made to:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+\`\`\`text
+\${API_URL}/user
+\`\`\`
 
-```sh
-turbo build --filter=docs
-```
+A compatible API providing that endpoint must be available for the web application's home page to load successfully. No environment example file or corresponding API implementation was identified in the current repository review.
 
-Without global `turbo`:
+## Repository Structure
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+\`\`\`text
+apps/
+├── docs/                 # Secondary Next.js starter application
+└── web/                  # Next.js app with server-side user fetching
+    ├── app/
+    └── server/
+        └── users.ts
+packages/
+├── eslint-config/        # Shared ESLint configuration
+├── types/                # Shared TypeScript types
+│   └── src/
+│       └── users.type.ts
+├── typescript-config/    # Shared TypeScript configurations
+└── ui/                   # Shared React components
+turbo.json                # Turborepo task pipeline
+pnpm-workspace.yaml       # pnpm workspace definitions
+package.json              # Root scripts and tooling
+\`\`\`
 
-### Develop
+## Current Scope and Limitations
 
-To develop all apps and packages, run the following command:
+- The repository does not currently implement card collection features such as cards, sets, collections, ownership, search, or collection management.
+- The web application depends on an external \`API_URL/user\` endpoint. The API service source was not present in the current workspace review, so the endpoint's implementation and availability cannot be confirmed.
+- The web page assumes the request succeeds and returns an array compatible with the \`User\` type; explicit HTTP status handling and error states are not implemented in the reviewed fetch helper.
+- The docs application is still the default starter page.
+- The shared UI package contains only a demonstration button.
+- No automated test files were identified in the reviewed application and package sources.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## Project Focus
 
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+The current codebase is best described as a **Turborepo monorepo scaffold and early full-stack integration experiment**. It demonstrates workspace organization, shared TypeScript packages, shared UI components, task orchestration, and a Next.js Server Component fetching data from an external API. It should not yet be presented as a completed card-collection application.
